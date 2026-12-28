@@ -97,7 +97,7 @@ How to build
 
 
 
-[maven img]:https://maven-badges.herokuapp.com/maven-central/com.googlecode.javaewah/JavaEWAH/badge.svg
+[maven img]:https://img.shields.io/maven-central/v/com.googlecode.javaewah/JavaEWAH
 [maven]:http://search.maven.org/#search%7Cga%7C1%7Cexternalsortinginjava
 
 [license]:LICENSE.txt
