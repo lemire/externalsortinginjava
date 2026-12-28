@@ -97,7 +97,7 @@ How to build
 
 
 
-[maven img]:https://img.shields.io/maven-central/v/com.googlecode.javaewah/JavaEWAH
+[maven img]:https://img.shields.io/maven-central/v/com.google.code.externalsortinginjava/externalsortinginjava
 [maven]:http://search.maven.org/#search%7Cga%7C1%7Cexternalsortinginjava
 
 [license]:LICENSE.txt
