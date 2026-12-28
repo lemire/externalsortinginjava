@@ -250,6 +250,47 @@ public class ExternalSortTest {
     }
 
     @Test
+    public void testMergeSortedFiles_LF() throws IOException {
+        assertMergeOutput("\n", false, false);
+    }
+
+    @Test
+    public void testMergeSortedFiles_CRLF() throws IOException {
+        assertMergeOutput("\r\n", false, false);
+    }
+
+    @Test
+    public void testMergeSortedFiles_DistinctLF() throws IOException {
+        assertMergeOutput("\n", true, false);
+    }
+
+    @Test
+    public void testMergeSortedFiles_DistinctAppendCRLF() throws IOException {
+        assertMergeOutput("\r\n", true, true);
+    }
+
+    @Test
+    public void testMergeSortedFiles_DefaultLineSeparator() throws IOException {
+        assertMergeOutput(null, false, false);
+    }
+
+    private void assertMergeOutput(String lineSeparator, boolean distinct, boolean append) throws IOException {
+        File out = File.createTempFile("merged", ".txt");
+        out.deleteOnExit();
+        String header = "header\n";
+        Files.write(out.toPath(), header.getBytes(StandardCharsets.UTF_8));
+
+        long count = ExternalSort.mergeSortedFiles(this.fileList, out, defaultcomparator,
+                StandardCharsets.UTF_8, distinct, append, false, lineSeparator);
+
+        String[] lines = distinct ? EXPECTED_MERGE_DISTINCT_RESULTS : EXPECTED_MERGE_RESULTS;
+        String separator = lineSeparator == null ? System.lineSeparator() : lineSeparator;
+        String expected = (append ? header : "") + String.join(separator, lines) + separator;
+        assertEquals(lines.length, count);
+        assertArrayEquals(expected.getBytes(StandardCharsets.UTF_8), Files.readAllBytes(out.toPath()));
+    }
+
+    @Test
     public void testSortAndSave() throws Exception {
         File f;
         String line;

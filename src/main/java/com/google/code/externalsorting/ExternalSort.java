@@ -372,6 +372,29 @@ public class ExternalSort {
         public static long mergeSortedFiles(List<File> files, File outputfile,
                 final Comparator<String> cmp, Charset cs, boolean distinct,
                 boolean append, boolean usegzip) throws IOException {
+                return mergeSortedFiles(files, outputfile, cmp, cs, distinct,
+                        append, usegzip, null);
+        }
+
+        /**
+         * Merges sorted temporary files into a text file using the specified
+         * line separator for the final output.
+         *
+         * @param files the sorted temporary files to merge, deleted after the merge
+         * @param outputfile the file to write
+         * @param cmp the comparator used to order the lines
+         * @param cs the charset for reading the inputs and writing the output
+         * @param distinct whether to discard lines that compare equal
+         * @param append whether to append to the output file instead of overwriting it
+         * @param usegzip whether the temporary files are gzip-compressed
+         * @param lineSeparator the string to write verbatim after each output line,
+         *                including the last, or {@code null} for the platform line separator
+         * @return the number of lines written by this merge
+         * @throws IOException if an I/O error occurs during the merge
+         */
+        public static long mergeSortedFiles(List<File> files, File outputfile,
+                final Comparator<String> cmp, Charset cs, boolean distinct,
+                boolean append, boolean usegzip, final String lineSeparator) throws IOException {
                 ArrayList<IOStringStack> bfbs = new ArrayList<>();
                 for (File f : files) {
                         final int BUFFERSIZE = 2048;
@@ -390,8 +413,15 @@ public class ExternalSort {
                         BinaryFileBuffer bfb = new BinaryFileBuffer(br);
                         bfbs.add(bfb);
                 }
-                BufferedWriter fbw = new BufferedWriter(new OutputStreamWriter(
-                        new FileOutputStream(outputfile, append), cs));
+                OutputStreamWriter writer = new OutputStreamWriter(
+                        new FileOutputStream(outputfile, append), cs);
+                BufferedWriter fbw = lineSeparator == null ? new BufferedWriter(writer)
+                        : new BufferedWriter(writer) {
+                                @Override
+                                public void newLine() throws IOException {
+                                        write(lineSeparator);
+                                }
+                        };
                 long rowcounter = mergeSortedFiles(fbw, cmp, distinct, bfbs);
                 for (File f : files) {
                         f.delete();
